@@ -374,7 +374,7 @@ dl.id dt:last-of-type,dl.id dd:last-of-type{border-bottom:0}
   <p class="tapnote" id="tapNote" hidden>Ketuk MULAI untuk masuk</p>
 </div>
 
-<div id="vid" hidden role="dialog" aria-label="Video Krisis Lingkungan Hidup"><video id="vidEl" controls preload="none" playsinline></video><p id="vidErr" hidden>Video belum bisa diputar. Pastikan file <b>video/krisis-lingkungan-hidup.mp4</b> diunggah bersama index.html.</p><button type="button" id="vidClose">Tutup ✕</button></div>
+<div id="vid" hidden role="dialog" aria-label="Video Krisis Lingkungan Hidup"><video id="vidEl" controls preload="none" playsinline></video><p id="vidErr" hidden>Video belum bisa diputar. Pastikan file <b>krisis-lingkungan-hidup.mp4</b> diunggah ke repo yang sama dengan index.html.</p><button type="button" id="vidClose">Tutup ✕</button></div>
 
 <div id="zoom" hidden role="dialog" aria-label="Infografis diperbesar"><img id="zoomImg" alt=""><button type="button" id="zoomClose">Tutup ✕</button></div>
 
@@ -1544,9 +1544,12 @@ ${box(298,46,128,68,'#3FD0FF','Pascabencana','rehabilitasi dan','rekonstruksi')}
 })();
 // ===== video materi TP2: dimuat hanya saat diputar (file terpisah di folder video/) =====
 (function(){
-  const v=$('vidEl'),box=$('vid'),SRC='video/krisis-lingkungan-hidup.mp4';let from=null;
-  v.addEventListener('error',()=>{$('vidErr').hidden=false;});
-  $('vidTp2').addEventListener('click',()=>{from=$('vidTp2');$('vidErr').hidden=true;if(!v.getAttribute('src')){v.src=SRC;}box.hidden=false;$('vidClose').focus();
+  const v=$('vidEl'),box=$('vid');let from=null,loaded=false;
+  // dicari di folder video/ dulu, lalu di folder utama (unggahan web GitHub kadang meratakan folder)
+  const SRCS=['video/krisis-lingkungan-hidup.mp4','krisis-lingkungan-hidup.mp4'];
+  function load(){if(loaded)return;loaded=true;
+    SRCS.forEach((u,i)=>{const s=document.createElement('source');s.src=u;s.type='video/mp4';if(i===SRCS.length-1)s.addEventListener('error',()=>{$('vidErr').hidden=false;});v.appendChild(s);});v.load();}
+  $('vidTp2').addEventListener('click',()=>{from=$('vidTp2');$('vidErr').hidden=true;load();box.hidden=false;$('vidClose').focus();
     try{const r=v.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}});
   function closeVid(){if(box.hidden)return;try{v.pause();}catch(e){}box.hidden=true;from&&from.focus();}
   $('vidClose').onclick=closeVid;
